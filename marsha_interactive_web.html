@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marsha Lenathea - Interactive Fan Page</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-color: #f0e9df;
+            --text-dark: #2c1e16;
+            --accent-brown: #6b4c30;
+            --white: #ffffff;
+            --wa-color: #25D366;
+        }
+
+        /* Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-color); color: var(--text-dark); overflow-x: hidden; }
+        
+        /* Preloader */
+        #preloader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease; }
+        .spinner { width: 50px; height: 50px; border: 5px solid rgba(107, 76, 48, 0.2); border-top-color: var(--accent-brown); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Background Pattern */
+        .bg-pattern { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; pointer-events: none;
+            background-image: radial-gradient(circle at 100% 150%, transparent 20%, rgba(107, 76, 48, 0.05) 21%, rgba(107, 76, 48, 0.05) 34%, transparent 35%, transparent),
+                              radial-gradient(circle at 0% 150%, transparent 20%, rgba(107, 76, 48, 0.05) 21%, rgba(107, 76, 48, 0.05) 34%, transparent 35%, transparent);
+            background-size: 60px 60px;
+        }
+
+        /* Top Bar */
+        .top-bar { background-color: var(--accent-brown); color: var(--white); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .top-bar .left { display: flex; align-items: center; gap: 10px; }
+        .top-bar .right { display: flex; gap: 15px; }
+
+        /* Main Content */
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Title */
+        .main-title { font-family: 'Playfair Display', serif; font-size: 3.5rem; text-align: center; line-height: 1.1; margin-bottom: 30px; color: var(--text-dark); text-shadow: 2px 2px 4px rgba(0,0,0,0.1); animation: fadeUp 1s ease forwards; opacity: 0; transform: translateY(20px); }
+        .main-title span { display: block; }
+
+        /* Instagram Card */
+        .ig-card { background: var(--white); border-radius: 20px; padding: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); width: 100%; max-width: 450px; transform-style: preserve-3d; transition: transform 0.1s ease; animation: fadeUp 1s ease 0.3s forwards; opacity: 0; transform: translateY(20px); }
+        .ig-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .ig-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-brown); }
+        .ig-header .username { font-weight: 600; font-size: 0.95rem; }
+        .ig-header .dots { margin-left: auto; color: #666; cursor: pointer; }
+
+        /* Carousel */
+        .carousel-container { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #000; touch-action: pan-y; cursor: grab; }
+        .carousel-container:active { cursor: grabbing; }
+        .carousel-track { display: flex; transition: transform 0.4s ease-out; height: 450px; }
+        .carousel-slide { min-width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; position: relative; }
+        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        
+        /* Carousel Navigation */
+        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.7); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.3s ease; z-index: 10; opacity: 0; }
+        .carousel-container:hover .carousel-btn { opacity: 1; }
+        .carousel-btn:hover { background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .prev-btn { left: 10px; }
+        .next-btn { right: 10px; }
+        
+        /* Carousel Dots */
+        .carousel-dots { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.3s ease; }
+        .dot.active { background: var(--white); transform: scale(1.2); }
+
+        /* Double Tap Heart Animation */
+        .heart-popup { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); color: rgba(255,255,255,0.9); font-size: 5rem; z-index: 20; opacity: 0; pointer-events: none; text-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        @keyframes pump { 0% { transform: translate(-50%, -50%) scale(0); opacity: 1; } 50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+        /* Card Actions */
+        .ig-actions { padding: 15px 0 10px; display: flex; justify-content: space-between; font-size: 1.5rem; color: #333; }
+        .ig-actions .left { display: flex; gap: 15px; }
+        .ig-actions i { cursor: pointer; transition: transform 0.2s, color 0.2s; }
+        .ig-actions i:hover { transform: scale(1.1); color: var(--accent-brown); }
+        .ig-actions .fa-heart.liked { color: #ff3040; animation: likeBeat 0.3s ease-in-out; }
+        @keyframes likeBeat { 0% {transform: scale(1);} 50% {transform: scale(1.3);} 100% {transform: scale(1);} }
+
+        /* Footer Info */
+        .footer-info { margin-top: 30px; text-align: center; max-width: 500px; animation: fadeUp 1s ease 0.6s forwards; opacity: 0; transform: translateY(20px); }
+        .quote-box { background: rgba(255,255,255,0.7); padding: 20px; border-radius: 15px; border: 2px dashed var(--accent-brown); font-style: italic; margin-bottom: 20px; font-size: 0.95rem; font-weight: 500; }
+        .tag-pill { background: var(--text-dark); color: var(--white); padding: 10px 30px; border-radius: 30px; display: inline-block; font-weight: 600; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.3s; cursor: pointer; }
+        .tag-pill:hover { transform: translateY(-3px); }
+
+        /* WhatsApp Button */
+        .wa-btn { position: fixed; bottom: 30px; right: 30px; background-color: var(--wa-color); color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; text-decoration: none; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4); z-index: 100; transition: all 0.3s ease; animation: pulse 2s infinite; }
+        .wa-btn:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6); animation: none; }
+        .wa-tooltip { position: absolute; right: 80px; background: white; color: #333; padding: 10px 15px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.15); white-space: nowrap; transform: translateX(10px); }
+        .wa-btn:hover .wa-tooltip { opacity: 1; transform: translateX(0); }
+        .wa-tooltip::after { content: ''; position: absolute; top: 50%; right: -6px; transform: translateY(-50%); border-width: 6px 0 6px 6px; border-style: solid; border-color: transparent transparent transparent white; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .main-title { font-size: 2.8rem; }
+            .carousel-track { height: 350px; }
+            .wa-btn { bottom: 20px; right: 20px; width: 60px; height: 60px; font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Background Pattern -->
+    <div class="bg-pattern"></div>
+
+    <!-- Top Status Bar -->
+    <div class="top-bar">
+        <div class="left">
+            <i class="fa-solid fa-user-circle"></i>
+            <span>arawaraw</span>
+        </div>
+        <div class="center">
+            <span>#SKY_KIDS</span>
+        </div>
+        <div class="right">
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-three-quarters"></i>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Title -->
+        <h1 class="main-title">
+            <span>FOR</span>
+            <span>ara</span>
+        </h1>
+
+        <!-- Interactive Card -->
+        <div class="ig-card" id="tilt-card">
+            <div class="ig-header">
+                <!-- Using Image 1 for Profile Pic Profile -->
+                <img src="IMG-20260524-WA0025.jpg" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?name=Marsha&background=6b4c30&color=fff'">
+                <span class="username">ara_sky</span>
+                <i class="fa-solid fa-ellipsis dots"></i>
+            </div>
+
+            <!-- Image Carousel for Images 2 to 6 -->
+            <div class="carousel-container" id="carousel">
+                <i class="fa-solid fa-heart heart-popup" id="heart-anim"></i>
+                <div class="carousel-track" id="track">
+                    <div class="carousel-slide"><img src="IMG-20260523-WA0008.jpg" alt="Slide 1"></div>
+                    <div class="carousel-slide"><img src="IMG-20260523-WA0003.jpg" alt="Slide 2"></div>
+                    <div class="carousel-slide"><img src="IMG-20260523-WA0006.jpg" alt="Slide 3"></div>
+                    <div class="carousel-slide"><img src="IMG-20260523-WA0009.jpg" alt="Slide 4"></div>
+                    <div class="carousel-slide"><img src="IMG-20260523-WA0007.jpg" alt="Slide 5"></div>
+                </div>
+                
+                <button class="carousel-btn prev-btn" id="prevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="carousel-btn next-btn" id="nextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+                <div class="carousel-dots" id="dots-container"></div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="ig-actions">
+                <div class="left">
+                    <i class="fa-regular fa-heart" id="like-btn"></i>
+                    <i class="fa-regular fa-comment"></i>
+                    <i class="fa-regular fa-paper-plane"></i>
+                </div>
+                <div class="right">
+                    <i class="fa-regular fa-bookmark"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="footer-info">
+            <div class="quote-box">
+                "Seperti pizza yang selalu dinanti-nantikan semua orang, selalu nantikan aku ya! Halo, aku Ara."
+            </div>
+            <div class="tag-pill">@nazz</div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/6281929324462" target="_blank" class="wa-btn">
+        <i class="fa-brands fa-whatsapp"></i>
+        <div class="wa-tooltip">Chat ke nomor ini!</div>
+    </a>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Remove Preloader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const preloader = document.getElementById('preloader');
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 500);
+            }, 800);
+        });
+
+        // Carousel Logic
+        const track = document.getElementById('track');
+        const slides = Array.from(track.children);
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentIndex = 0;
+        let isDragging = false;
+        let startPos = 0;
+        let currentTranslate = 0;
+        let prevTranslate = 0;
+        let animationID;
+        let autoPlayInterval;
+
+        // Create Dots
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            dotsContainer.appendChild(dot);
+        });
+        const dots = Array.from(dotsContainer.children);
+
+        function updateDots(index) {
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[index].classList.add('active');
+        }
+
+        function setPositionByIndex() {
+            currentTranslate = currentIndex * -100;
+            prevTranslate = currentTranslate;
+            track.style.transform = `translateX(${currentTranslate}%)`;
+            updateDots(currentIndex);
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            if (currentIndex < 0) currentIndex = slides.length - 1;
+            if (currentIndex >= slides.length) currentIndex = 0;
+            setPositionByIndex();
+            resetAutoPlay();
+        }
+
+        nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+        prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+
+        // Touch/Drag functionality for Slider
+        const carousel = document.getElementById('carousel');
+        
+        carousel.addEventListener('touchstart', touchStart);
+        carousel.addEventListener('touchend', touchEnd);
+        carousel.addEventListener('touchmove', touchMove);
+        carousel.addEventListener('mousedown', touchStart);
+        carousel.addEventListener('mouseup', touchEnd);
+        carousel.addEventListener('mouseleave', () => { if(isDragging) touchEnd() });
+        carousel.addEventListener('mousemove', touchMove);
+
+        function touchStart(event) {
+            isDragging = true;
+            startPos = getPositionX(event);
+            track.style.transition = 'none';
+            animationID = requestAnimationFrame(animation);
+            clearInterval(autoPlayInterval);
+        }
+
+        function touchMove(event) {
+            if (isDragging) {
+                const currentPosition = getPositionX(event);
+                const diff = currentPosition - startPos;
+                const diffPercentage = (diff / carousel.clientWidth) * 100;
+                currentTranslate = prevTranslate + diffPercentage;
+            }
+        }
+
+        function touchEnd() {
+            isDragging = false;
+            cancelAnimationFrame(animationID);
+            track.style.transition = 'transform 0.4s ease-out';
+            
+            const movedBy = currentTranslate - prevTranslate;
+            if (movedBy < -15 && currentIndex < slides.length - 1) currentIndex += 1;
+            if (movedBy > 15 && currentIndex > 0) currentIndex -= 1;
+            
+            setPositionByIndex();
+            startAutoPlay();
+        }
+
+        function getPositionX(event) {
+            return event.type.includes('mouse') ? event.pageX : event.touches[0].clientX;
+        }
+
+        function animation() {
+            track.style.transform = `translateX(${currentTranslate}%)`;
+            if (isDragging) requestAnimationFrame(animation);
+        }
+
+        // AutoPlay Carousel
+        function startAutoPlay() {
+            autoPlayInterval = setInterval(() => {
+                goToSlide(currentIndex + 1);
+            }, 3000);
+        }
+        function resetAutoPlay() {
+            clearInterval(autoPlayInterval);
+            startAutoPlay();
+        }
+        startAutoPlay();
+
+        // 3D Tilt Effect
+        const tiltCard = document.getElementById('tilt-card');
+        tiltCard.addEventListener('mousemove', (e) => {
+            if(window.innerWidth < 768) return; 
+            const rect = tiltCard.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -8;
+            const rotateY = ((x - centerX) / centerX) * 8;
+            tiltCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+        tiltCard.addEventListener('mouseleave', () => {
+            tiltCard.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+        });
+
+        // Double Tap Like Effect (Instagram style)
+        let lastTap = 0;
+        const likeBtn = document.getElementById('like-btn');
+        const heartAnim = document.getElementById('heart-anim');
+
+        carousel.addEventListener('click', (e) => {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            if (tapLength < 500 && tapLength > 0) {
+                triggerLike();
+                e.preventDefault();
+            }
+            lastTap = currentTime;
+        });
+
+        likeBtn.addEventListener('click', () => {
+            triggerLike();
+        });
+
+        function triggerLike() {
+            likeBtn.classList.remove('fa-regular');
+            likeBtn.classList.add('fa-solid', 'liked');
+            heartAnim.style.animation = 'none';
+            heartAnim.offsetHeight; 
+            heartAnim.style.animation = 'pump 0.8s ease-out';
+        }
+    </script>
+</body>
+</html>
